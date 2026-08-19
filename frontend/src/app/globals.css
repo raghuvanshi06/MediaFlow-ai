@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/*
+ * MediaFlow AI design tokens.
+ * Dark-only in V1. Tokens are structured so a light theme would be additive.
+ * Layered near-black surfaces rather than pure black — pure black destroys
+ * depth perception on OLED and makes an information-dense UI read flat.
+ */
+@theme {
+  --color-surface-0: #0a0a0b;
+  --color-surface-1: #131316;
+  --color-surface-2: #1c1c21;
+  --color-surface-3: #26262d;
+
+  --color-border-subtle: #26262d;
+  --color-border-strong: #35353e;
+
+  --color-text-primary: #ededf0;
+  --color-text-secondary: #9a9aa5;
+  --color-text-tertiary: #6b6b76;
+
+  --color-accent: #6366f1;
+  --color-accent-hover: #7c7ff5;
+
+  /* Fixed five-stop ramp for every score, urgency and confidence indicator.
+     Chosen once here so no component ever picks its own scoring colours. */
+  --color-score-critical: #ef4444;
+  --color-score-low: #f97316;
+  --color-score-mid: #eab308;
+  --color-score-high: #22c55e;
+  --color-score-elite: #06b6d4;
+
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-surface-0);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Metrics must never jitter as values change. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
