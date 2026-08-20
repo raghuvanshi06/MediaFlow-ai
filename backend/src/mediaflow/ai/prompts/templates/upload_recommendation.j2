@@ -1,0 +1,26 @@
+Recommend when to publish a video on this story.
+
+=== CONTEXT ===
+{{ input_json }}
+
+=== WHAT TO PRODUCE ===
+- recommended_time: a specific local time in the supplied timezone, for
+  example "Tuesday 18:30 IST".
+- window_start and window_end: the usable publishing window around it.
+- confidence: 0-100.
+- reasons: at least two, explaining the recommendation.
+- alternates: up to three other viable times, each with its reasoning.
+- basis: state exactly what this was derived from.
+
+=== RULES ===
+You do NOT have access to this channel's real analytics. Unless an audience
+profile was supplied above, your recommendation is a reasoned estimate based
+on the story's urgency, its category, and general publishing patterns for the
+supplied timezone. Say so plainly in basis, and keep confidence moderate to
+reflect it. Do not imply you have measured this audience.
+
+Story urgency outranks audience habit. A perishable news story published at a
+theoretically ideal hour tomorrow is worth less than the same story published
+in the next few hours.
+
+Return ONLY an {{ schema_name }} JSON object.

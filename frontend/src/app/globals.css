@@ -2,36 +2,32 @@
 
 /*
  * MediaFlow AI design tokens.
- * Dark-only in V1. Tokens are structured so a light theme would be additive.
- * Layered near-black surfaces rather than pure black — pure black destroys
- * depth perception on OLED and makes an information-dense UI read flat.
+ *
+ * Dark only. Layered near-black surfaces rather than pure black, because an
+ * information-dense tool needs depth to separate one region from the next.
+ * One accent, used only for primary action — restraint is what separates a
+ * tool from a demo.
  */
 @theme {
-  --color-surface-0: #0a0a0b;
-  --color-surface-1: #131316;
-  --color-surface-2: #1c1c21;
-  --color-surface-3: #26262d;
+  --color-bg: #09090b;
+  --color-surface: #111113;
+  --color-surface-2: #18181b;
+  --color-surface-3: #202024;
+  --color-border: #27272a;
+  --color-border-strong: #3f3f46;
 
-  --color-border-subtle: #26262d;
-  --color-border-strong: #35353e;
+  --color-fg: #fafafa;
+  --color-fg-muted: #a1a1aa;
+  --color-fg-subtle: #71717a;
 
-  --color-text-primary: #ededf0;
-  --color-text-secondary: #9a9aa5;
-  --color-text-tertiary: #6b6b76;
+  --color-accent: #3b82f6;
+  --color-accent-soft: #1d4ed8;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
 
-  --color-accent: #6366f1;
-  --color-accent-hover: #7c7ff5;
-
-  /* Fixed five-stop ramp for every score, urgency and confidence indicator.
-     Chosen once here so no component ever picks its own scoring colours. */
-  --color-score-critical: #ef4444;
-  --color-score-low: #f97316;
-  --color-score-mid: #eab308;
-  --color-score-high: #22c55e;
-  --color-score-elite: #06b6d4;
-
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 html {
@@ -39,14 +35,73 @@ html {
 }
 
 body {
-  background-color: var(--color-surface-0);
-  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Metrics must never jitter as values change. */
+/* Metrics must not jitter as values change. */
 .tabular {
   font-variant-numeric: tabular-nums;
-  font-family: var(--font-mono);
+}
+
+/* Glass, kept subtle: a hint of separation, never a decorative effect. */
+.glass {
+  background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+/* Scrollbars that belong to the surface rather than the operating system. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface-2);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-fg) 6%, transparent),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

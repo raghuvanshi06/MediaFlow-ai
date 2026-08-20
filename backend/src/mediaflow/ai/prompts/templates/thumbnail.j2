@@ -1,0 +1,30 @@
+Design a thumbnail concept for a news video on the story below.
+
+=== STORY ===
+{{ input_json }}
+
+=== WHAT TO PRODUCE ===
+- emotion: the single feeling the frame must convey. One is stronger than three.
+- main_subject: what dominates the frame, described concretely enough to brief
+  a designer or an image generator.
+- background: what sits behind the subject and how it is treated.
+- text: the on-thumbnail text. Read in under a second, so keep it to about
+  three or four words. Never repeat the video title verbatim.
+- style: the visual treatment, lighting and mood.
+- colors: 2-5 hex colours, high contrast, legible at small size.
+- ctr_reason: why this concept earns the click, tied to this story.
+- image_prompt: a complete, self-contained prompt for an image generator.
+- composition: where the elements sit in the frame.
+- alternates: up to three other text options.
+
+=== RULES ===
+- The thumbnail must be legible at the size of a phone browsing feed.
+- Do not misrepresent the story. A thumbnail that overpromises costs more in
+  retention and trust than it gains in clicks.
+- Do not put real people's faces in the image_prompt unless the story is
+  explicitly about them.
+- Colours must be valid hex, for example #1A1A2E.
+
+You are producing a specification, not an image.
+
+Return ONLY a {{ schema_name }} JSON object.

@@ -1,0 +1,42 @@
+Assess this news story as a content opportunity for a news video channel.
+
+=== STORY AND CHANNEL CONTEXT ===
+{{ input_json }}
+
+=== WHAT TO PRODUCE ===
+Scores, all 0-100 unless stated:
+- opportunity_score: overall worth of covering this story.
+- subscriber_score: how likely this is to convert a viewer into a subscriber,
+  which is not the same as how many views it gets.
+- urgency: how quickly this decays. A perishable story scores high.
+- confidence: how confident you are in this whole assessment.
+- viral_chance: probability of outsized reach, 0-100.
+
+Judgement:
+- action: cover_now, cover_soon, monitor or skip.
+- competition_verdict: how saturated coverage already is.
+- upload_window: when to publish, in hours from now, with the reasoning.
+- reasons: the factors that drove the assessment, each with its direction
+  and an explanation. Include the negative ones.
+
+Estimates:
+- predicted_views, predicted_subscribers: each a low/expected/high band.
+- predicted_ctr: click-through rate as a decimal between 0 and 1.
+- predicted_watch_time: average view duration in seconds.
+- estimate_basis: state plainly what you derived the estimates from and what
+  their limits are.
+
+=== RULES ON THE ESTIMATES ===
+These are ESTIMATES, not predictions and not guarantees. Never phrase them as
+certainty. Anchor every estimate to the channel baselines supplied above; if
+no baselines were supplied, say so in estimate_basis and widen your bands to
+reflect that you are working without a reference point.
+
+The width of a band is how you communicate uncertainty. A narrow band claims
+confidence you may not have. Widen it when the story is unusual, the
+competition is unclear, or the baselines are missing.
+
+Be willing to score a story low. A channel grows by not making mediocre
+videos as much as by making good ones.
+
+Return ONLY an {{ schema_name }} JSON object.

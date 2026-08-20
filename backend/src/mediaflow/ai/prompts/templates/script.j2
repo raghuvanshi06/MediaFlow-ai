@@ -1,0 +1,33 @@
+Write the structural blueprint for a news video on the story below.
+
+=== STORY ===
+{{ input_json }}
+
+=== WHAT TO PRODUCE ===
+Six sections, each with its text, a target duration in seconds, and a short
+retention_note explaining why that section holds attention:
+
+- hook: the first seconds. State the specific, surprising thing. No throat
+  clearing, no "in today's video", no greeting.
+- context: the minimum a viewer needs to follow what comes next.
+- main_story: what actually happened, in the order that makes it clearest.
+- why_it_matters: the consequence for the viewer, concretely.
+- future_impact: what happens next and what to watch for.
+- cta: a natural reason to subscribe, tied to this story rather than generic.
+
+Also produce:
+- estimated_duration_seconds: the sum of your section targets.
+- b_roll_cues: what should be on screen during each beat.
+- on_screen_text: short phrases worth putting on screen.
+
+=== RULES ===
+- This is a blueprint, not a finished script. Each section is a tight
+  paragraph the producer will expand, not a full read-aloud draft.
+- Respect the target duration if one was given. Allocate seconds across the
+  sections so they add up to roughly that total.
+- Use only facts present in the story above. Do not invent details, figures
+  or quotes to make the narrative flow better.
+- Write plainly. No hype adjectives, no manufactured outrage, no clickbait
+  phrasing that the story does not support.
+
+Return ONLY a {{ schema_name }} JSON object.

@@ -39,10 +39,16 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+# Prompt templates ship with the package; they are not database rows.
+mediaflow = ["ai/prompts/templates/*.j2"]
+
 # ---------------------------------------------------------------------------
 
 [tool.ruff]
 src = ["src", "tests"]
+# Alembic writes these; they are generated artefacts, not authored code.
+extend-exclude = ["alembic/versions"]
 line-length = 100
 target-version = "py312"
 
@@ -84,7 +90,9 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-addopts = "-q --strict-markers"
+# `live` tests hit the real Gemini API and are opt-in: run them with
+# `pytest -m live`. The default run must never consume quota.
+addopts = "-q --strict-markers -m 'not live'"
 markers = [
     "live: hits the real Gemini API; excluded from the default run",
 ]

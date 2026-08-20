@@ -1,0 +1,25 @@
+Produce the search and discovery package for a news video on this story.
+
+=== STORY ===
+{{ input_json }}
+
+=== WHAT TO PRODUCE ===
+- title: at most 100 characters, and front-load the specific detail. Most
+  viewers only ever see the first half.
+- alternate_titles: up to four genuinely different angles, not rewordings.
+- description: a real description. Open with two sentences that stand alone
+  in search results, then the useful detail.
+- tags: 5-15, all distinct.
+- hashtags: 1-8, all distinct.
+- keywords: search terms with the intent behind each one, that is, what a
+  person searching that phrase actually wants to find.
+
+=== RULES ===
+- No keyword stuffing. Repeating a phrase across tags, title and description
+  does not help ranking and reads as spam to a human.
+- Every tag must be a phrase someone would plausibly type.
+- The title must be accurate. Do not promise anything the story does not
+  contain.
+- No ALL CAPS words and no strings of exclamation marks.
+
+Return ONLY a {{ schema_name }} JSON object.

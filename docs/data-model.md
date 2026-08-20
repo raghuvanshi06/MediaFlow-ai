@@ -1,4 +1,8 @@
-# Data model *(specified; implemented in Phase 3)*
+# Data model
+
+*Implemented in Phase 2. `news_items.external_id` added in Phase 6;
+`opportunity` and `analyzing_opportunity` enum members added in Phase 10;
+opportunity prediction bands added in Phase 12.*
 
 SQLite via SQLAlchemy 2.0 async, migrated with Alembic. See
 [decisions/0001-sqlite-for-v1.md](decisions/0001-sqlite-for-v1.md).
@@ -13,10 +17,12 @@ SQLite via SQLAlchemy 2.0 async, migrated with Alembic. See
   Everything else is hard-deleted.
 - **JSON columns:** used only for genuinely schemaless payloads, and every one
   has a Pydantic model that validates it on read and on write.
-- **Enums:** `TEXT` with a CHECK constraint, mirrored by a Python `StrEnum`.
-- **Portability:** no SQLite-specific SQL leaks into services. FTS5 is
-  confined to the news dedup and package search repositories, each with a
-  documented PostgreSQL equivalent.
+- **Enums:** stored as `TEXT`, validated in Python by a `StrEnum`.
+  SQLAlchemy does not emit a CHECK constraint by default, so adding an
+  enum member needs no migration — only a schema change would.
+- **Portability:** no SQLite-specific SQL leaks into services. Search uses
+  plain `LIKE`, which is portable and sufficient at this volume; FTS5 or
+  `tsvector` arrive only when the row count justifies them.
 
 ## V1 model set — eight tables
 
@@ -44,30 +50,38 @@ last_fetched_at · last_status · last_error · created_at · updated_at`
 One row per ingested article. Deduplication and clustering metadata live here
 rather than in a separate story table.
 
-`id · source_id → sources · url · canonical_url · url_hash · title · summary ·
+`id · source_id → sources · external_id · url · canonical_url · url_hash · title · summary ·
 content · author · image_url · language · category · published_at ·
 ingested_at · title_fingerprint · cluster_key · mention_count · source_count ·
 freshness_score · trend_score · raw (JSON) · deleted_at · created_at`
 
-- `UNIQUE (source_id, url_hash)` is the primary deduplication guarantee.
+- `UNIQUE (source_id, external_id)` and `UNIQUE (source_id, url_hash)` are
+  the deduplication guarantees, strongest first. NULL external ids do not
+  collide, so the first constraint only binds providers that supply one.
 - `title_fingerprint` (normalised, sorted token hash) catches cross-source
-  reprints; `cluster_key` groups near-duplicates found by FTS5 + fuzzy match.
-  `mention_count` and `source_count` are maintained on the cluster head.
-- FTS5 virtual table over `title, summary`.
+  reprints; `cluster_key` groups them. Matching is exact on the fingerprint,
+  within a 72-hour window; no fuzzy or vector similarity yet.
+  `mention_count` and `source_count` are maintained across the cluster at
+  ingestion time.
 
 ### `opportunities`
 A scored, actionable candidate. All values are produced by the deterministic
 scoring engine — never by an LLM.
 
-`id · news_item_id → news_items · profile_version · opportunity_score ·
+`id · news_item_id → news_items (UNIQUE) · profile_version · opportunity_score ·
 subscriber_score · urgency · confidence · competition · competition_verdict ·
-viral_probability · predicted_views_p10/p50/p90 · predicted_subscribers ·
-predicted_ctr · predicted_watch_time_sec · upload_window_start ·
+viral_probability · predicted_views_p10/p50/p90 ·
+predicted_subscribers_p10/predicted_subscribers/_p90 ·
+predicted_ctr_p10/predicted_ctr/_p90 ·
+predicted_watch_time_p10/predicted_watch_time_sec/_p90 · upload_window_start ·
 upload_window_end · reasons (JSON) · features (JSON) · status · computed_at ·
 expires_at · created_at · updated_at`
 
-- `features` is the frozen AI-extracted feature snapshot the score was
-  computed from, retained so any score can be audited or recomputed.
+- `UNIQUE (news_item_id)` — exactly one authoritative row per story.
+- Every estimate is a band. The `p50` columns keep their original names.
+- `features` is the frozen, deterministically extracted feature snapshot
+  the score was computed from, retained so any score can be audited or
+  recomputed. It is **not** AI-extracted.
 - `profile_version` records which weighting produced the score.
 - `status`: `new | shortlisted | generating | packaged | dismissed | expired`.
 
@@ -80,10 +94,10 @@ created_at · updated_at`
 
 - `opportunity_id` is nullable so a package can be started from a manually
   entered headline.
-- `status`: `queued | researching | writing_script | creating_thumbnail |
-  generating_seo | calculating_upload_time | completed | partial | failed`.
-  These are exactly the states the frontend displays.
-- FTS5 virtual table over `headline, notes`.
+- `status`: `queued | researching | analyzing_opportunity | writing_script |
+  creating_thumbnail | generating_seo | calculating_upload_time |
+  completed | partial | failed`. These are exactly the states the frontend
+  displays. `partial` means research succeeded but a later stage failed.
 
 ### `artifacts`
 One row per section of a package. The extensibility hinge.
@@ -92,7 +106,8 @@ One row per section of a package. The extensibility hinge.
 artifact_versions · error (JSON) · created_at · updated_at`
 
 - `UNIQUE (package_id, kind)`.
-- `kind`: `research | script | thumbnail | seo | upload_time`. Every future
+- `kind`: `research | opportunity | script | thumbnail | seo | upload_time`.
+  Every future
   capability — transcript, captions, voiceover, B-roll, edit plan — is a new
   kind with a new Pydantic schema and **no migration**.
 - `error` holds the structured failure for this section alone, which is what

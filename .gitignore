@@ -33,6 +33,7 @@ node_modules/
 out/
 .turbo/
 *.tsbuildinfo
+next-env.d.ts
 .eslintcache
 
 # ---------------------------------------------------------------------------

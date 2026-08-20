@@ -1,0 +1,31 @@
+Research the news story below and produce a structured research brief a news
+video producer can work from.
+
+=== STORY ===
+{{ input_json }}
+
+=== WHAT TO PRODUCE ===
+- headline: a clear, factual restatement of the story.
+- summary: what happened, in a few sentences. Neutral, specific, no hype.
+- importance: why this matters right now, and to whom.
+- timeline: the sequence of events that led here, oldest first. Omit if the
+  story genuinely has no sequence.
+- key_facts: the concrete, checkable facts. These carry the video.
+- important_people: who is involved, their role, and why they matter here.
+- important_numbers: figures that matter, each with the context that makes
+  the figure meaningful. A number without context is noise.
+- viewer_questions: what a curious viewer will actually want answered.
+- sources: ONLY sources you were given above or can genuinely verify.
+- unresolved_questions: what is not yet known or confirmed.
+- confidence: 0-100, how confident you are in this brief overall.
+
+=== RULES ===
+- Never invent a source, a URL, a quotation, a name or a number. If you were
+  given no sources and cannot verify any, return an empty sources list and
+  set sources_unavailable to true. That is a correct answer, not a failure.
+- Mark sources that came from the story above with supplied: true.
+- Separate what is reported from what is speculated. If something is
+  disputed or unconfirmed, say so in the fact itself.
+- Prefer specific detail over general commentary.
+
+Return ONLY a {{ schema_name }} JSON object.
