@@ -1,0 +1,45 @@
+# Keep the build context to source and packaging metadata only.
+
+# Secrets. These arrive at runtime through the environment, never in an image.
+.env
+.env.*
+!.env.example
+
+# Local virtual environment: the image installs its own.
+.venv/
+venv/
+
+# Python build and cache artefacts.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Tooling caches and test output.
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Tests are not needed to run the service.
+tests/
+
+# Local runtime state. The database is a mounted volume, not image content.
+data/
+*.db
+*.db-wal
+*.db-shm
+logs/
+*.log
+exports/
+
+# Editors and OS noise.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
